@@ -1,7 +1,7 @@
 +++
 title = "Как полностью удалить Claude с Mac"
 date = 2026-12-28
-description = "Приложение, Claude Code, расширения, все аккаунты и токены в Keychain: порядок действий и команды."
+description = "Приложение, Claude Code, расширения, Orca, все аккаунты и токены в Keychain: порядок действий и команды."
 [taxonomies]
 tags = ["claude", "macos"]
 +++
@@ -78,6 +78,43 @@ windsurf --uninstall-extension anthropic.claude-code
 
 - **JetBrains:** Settings → Plugins → Installed → Claude Code → Uninstall, в каждой IDE.
 - **Chrome:** `chrome://extensions` → Claude → «Удалить», в каждом профиле.
+- **Xcode:** Settings → Intelligence — проверьте, не выполнен ли вход в Claude.
+
+### Orca
+
+Если вы запускали Claude через [Orca](https://github.com/stablyai/orca), логин есть и там. Добавленные в неё аккаунты Orca хранит отдельно: в `~/Library/Application Support/orca` и в записи Keychain «Orca Claude Code Managed Credentials». Удаление `~/.claude` их не затронет. Ещё Orca прописывает свои хуки в `~/.claude/settings.json`.
+
+**Orca остаётся.** Запустите её, остановите агентов Claude и удалите аккаунты по одному:
+
+```bash
+orca account list --agent claude
+orca account rm --agent claude --account me@example.com
+```
+
+Аккаунт `system` в списке — это обычный логин Claude Code, его уберут следующие шаги. Хуки отключаются командой ниже, но сразу для всех агентов, не только для Claude:
+
+```bash
+orca agent hooks off
+```
+
+То же самое в интерфейсе: Settings → AI Provider Accounts и Settings → Agents → Agent status hooks.
+
+**Orca больше не нужна.** Команды ниже удалят её целиком, вместе с аккаунтами Codex и других агентов и историей терминалов:
+
+```bash
+osascript -e 'quit app id "com.stablyai.orca"'
+rm -rf /Applications/Orca.app
+rm -rf ~/Library/Application\ Support/orca ~/.orca
+find ~/Library/Caches ~/Library/Preferences ~/Library/Preferences/ByHost \
+  ~/Library/HTTPStorages -maxdepth 1 \
+  \( -name 'com.stablyai.orca*' -o -name orca-updater \) \
+  -exec rm -rf {} + 2>/dev/null
+for s in "Orca Claude Code Managed Credentials" "orca Safe Storage"; do
+  while security delete-generic-password -s "$s" >/dev/null 2>&1; do :; done
+done
+```
+
+Если ставили через Homebrew, вместо удаления `Orca.app` выполните `brew uninstall --cask stablyai/orca/orca`. Рабочие копии проектов Orca держит отдельно, обычно в `~/orca/workspaces`. Команды их не трогают: сначала проверьте там `git status`, потом удаляйте.
 
 ## 4. Удалить программы
 
@@ -189,7 +226,7 @@ security dump-keychain |
   done
 ```
 
-Сторонние программы, которые управляют Claude Code, заводят записи под своими именами. Их видно через `security dump-keychain | grep -i claude`, удалять лучше вручную в «Связке ключей».
+Сторонние программы, которые управляют Claude Code, заводят записи под своими именами. Запись Orca разобрана в [шаге 3](#orca), остальные видно через `security dump-keychain | grep -i claude`, удалять их лучше вручную в «Связке ключей».
 
 ## 7. Убрать токены из конфигов шелла
 
@@ -243,3 +280,5 @@ find ~ -maxdepth 5 \( -iname '*claude*' -o -iname '*anthropic*' \) \
 - **Данные на сервере.** Чаты и проекты живут в аккаунте, пока вы не удалите их или сам аккаунт.
 
 Официальная инструкция по удалению Claude Code — [в документации](https://code.claude.com/docs/en/setup). Как удалить десктопное приложение и записи в Keychain, там не описано.
+
+Такая же инструкция для ChatGPT, Codex и Atlas — [в отдельной статье](@/articles/kak-polnostyu-udalit-chatgpt-s-mac.md).

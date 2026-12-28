@@ -41,6 +41,10 @@ a:hover{color:var(--accent)}
 code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--code-bg);padding:.1em .35em;border-radius:3px}
 pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.78rem;line-height:1.6;background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:1rem 1.15rem;overflow-x:auto;margin:1.6rem 0}
 pre code{background:none;padding:0;font-size:inherit}
+/* These blocks are highlighted for a dark background, so they stay dark in the light theme too */
+@media (prefers-color-scheme:light){
+  pre.shiki,.code-block:has(>pre.shiki){--code-bg:var(--dark-card);--ink-2:var(--dark-ink);--line:#2d2a25;--accent:#e0795f}
+}
 .abstract{font-style:italic;color:var(--ink-2);font-size:1.05rem}
 .dateline{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ink-2);margin-bottom:1.5rem}
 .original-note{font-family:"JetBrains Mono",monospace;font-size:.78rem;color:var(--ink-2);border:1px solid var(--line);border-radius:4px;padding:.7rem 1rem;margin-bottom:2rem}

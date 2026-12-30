@@ -54,7 +54,7 @@ DNS `denisqsound.tech` и `www.denisqsound.tech` (A-записи, reg.ru) дол
 
 | Путь | Назначение |
 |---|---|
-| `Dockerfile` | multi-stage: zola (debian, официальный бинарь) → `nginx:1.29-alpine` |
+| `Dockerfile` | multi-stage: zola (debian, официальный бинарь) → `nginx:1.30.9-alpine` |
 | `docker/nginx.conf` | внутриконтейнерный статик-vhost |
 | `deploy/compose.yml` | unit для хоста: сеть `edge`, restart unless-stopped |
 | `deploy/edge-proxy/` | vhost'ы edge-proxy (`54` — HTTP/ACME, `55` — TLS) |

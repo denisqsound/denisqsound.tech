@@ -3,8 +3,16 @@
 # No published ports: nothing here needs to be reachable from outside.
 name: denisqsound
 
+# Docker keeps every container log forever unless told otherwise: 3 files of 100 MB at most.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "100m"
+    max-file: "3"
+
 services:
   web:
+    logging: *logging
     image: denisqsound-web:${TAG:-latest}
     container_name: denisqsound-web
     restart: unless-stopped

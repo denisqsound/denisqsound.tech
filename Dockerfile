@@ -18,7 +18,7 @@ COPY static ./static
 RUN chmod -R a+r /site/static
 RUN zola build --output-dir /site/public
 
-FROM nginx:1.29-alpine
+FROM nginx:1.30.9-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /site/public /usr/share/nginx/html
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
